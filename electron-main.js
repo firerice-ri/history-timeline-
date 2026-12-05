@@ -47,19 +47,19 @@ async function startServer() {
   const port = await getFreePort();
   const env = loadEnvFile(path.join(__dirname, '.env'));
   env.PORT = String(port);
-  // 服务日志写到 server.log（每次启动覆盖），出问题时便于排查
-  const logStream = fs.createWriteStream(path.join(__dirname, 'server.log'), { flags: 'w' });
+  // 服务日志写到 server.log（每次启动覆盖）；用 openSync 拿有效 fd，避免 createWriteStream 的 fd 为 null 导致 spawn 报错
+  const logFd = fs.openSync(path.join(__dirname, 'server.log'), 'w');
   serverExited = false;
   serverProc = spawn(path.join(__dirname, 'node.exe'), ['server.js'], {
     cwd: __dirname,
     windowsHide: true,
     env,
-    stdio: ['ignore', logStream, logStream],
+    stdio: ['ignore', logFd, logFd],
   });
   serverProc.on('exit', () => {
     serverExited = true;
     serverProc = null;
-    logStream.end();
+    try { fs.closeSync(logFd); } catch (e) { /* ignore */ }
   });
   return port;
 }
