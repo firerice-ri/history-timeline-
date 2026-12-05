@@ -33,7 +33,7 @@ cp .env.example .env
 
 ### 桌面版（无需安装环境）
 
-见本仓库 [Releases](https://github.com/firerice-ri/history-timeline-/releases) 页面，下载 `历史事件时间线3.0.zip`，解压后双击 `历史事件时间线.exe` 即可。
+见本仓库 [Releases](https://github.com/firerice-ri/history-timeline-/releases) 页面，下载 `history-timeline-3.0.zip`，解压后双击 `历史事件时间线.exe` 即可。
 
 ## 技术栈
 
