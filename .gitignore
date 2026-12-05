@@ -1,0 +1,14 @@
+# 依赖
+node_modules/
+
+# 密钥与日志（.env 含 DeepSeek API Key，绝不能提交）
+.env
+server.log
+*.log
+
+# 打包产物（体积大，另以 Release 附件发布）
+release/
+
+# 系统文件
+.DS_Store
+Thumbs.db

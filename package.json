@@ -1,0 +1,17 @@
+{
+  "name": "history-timeline",
+  "version": "1.0.0",
+  "private": true,
+  "description": "从历史书章节提取日期、总结事件并生成时间线",
+  "scripts": {
+    "start": "node --env-file=.env server.js"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "^1.0.9",
+    "pdfjs-dist": "^3.11.174",
+    "tesseract.js": "^5.1.1"
+  },
+  "devDependencies": {
+    "electron": "^31.7.7"
+  }
+}
