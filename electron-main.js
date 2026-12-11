@@ -4,10 +4,11 @@ const { app, BrowserWindow, shell, dialog } = require('electron');
 const { spawn } = require('child_process');
 const path = require('path');
 const http = require('http');
-const net = require('net');
 const fs = require('fs');
 
 const HOST = '127.0.0.1';
+// 固定端口：localStorage 按"源"(协议+域名+端口) 隔离，端口一变，归档/时间线状态就存到了不同的源下，下次启动会"找不到存档"
+const PORT = 3001;
 
 let serverProc = null;
 let serverExited = false;
@@ -31,22 +32,28 @@ function loadEnvFile(filePath) {
   return env;
 }
 
-// 挑一个空闲端口，避免固定端口被上次残留进程占用导致启动失败
-function getFreePort() {
+// 检测端口是否已在服务（上次异常退出残留的实例仍在运行）
+function isPortServing(port) {
   return new Promise((resolve) => {
-    const srv = net.createServer();
-    srv.once('error', () => resolve(3001));
-    srv.listen(0, HOST, () => {
-      const port = srv.address().port;
-      srv.close(() => resolve(port));
+    const req = http.get(`http://${HOST}:${port}/`, (res) => {
+      res.resume();
+      resolve(true);
     });
+    req.on('error', () => resolve(false));
+    req.setTimeout(1200, () => { req.destroy(); resolve(false); });
   });
 }
 
 async function startServer() {
-  const port = await getFreePort();
   const env = loadEnvFile(path.join(__dirname, '.env'));
-  env.PORT = String(port);
+  env.PORT = String(PORT);
+
+  // 残留实例仍在服务则直接复用，避免端口冲突，同时保持固定端口让 localStorage 持久
+  if (await isPortServing(PORT)) {
+    serverExited = false;
+    return PORT;
+  }
+
   // 服务日志写到 server.log（每次启动覆盖）；用 openSync 拿有效 fd，避免 createWriteStream 的 fd 为 null 导致 spawn 报错
   const logFd = fs.openSync(path.join(__dirname, 'server.log'), 'w');
   serverExited = false;
@@ -61,7 +68,7 @@ async function startServer() {
     serverProc = null;
     try { fs.closeSync(logFd); } catch (e) { /* ignore */ }
   });
-  return port;
+  return PORT;
 }
 
 function stopServer() {
